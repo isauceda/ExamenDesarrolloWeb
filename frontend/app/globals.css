@@ -14,16 +14,16 @@ body {
 
 .contenedor {
   min-height: 100vh;
-  padding: 40px;
+  padding: 40px 25px;
 }
 
 .encabezado {
   text-align: center;
-  margin-bottom: 35px;
+  margin-bottom: 40px;
 }
 
 .encabezado h1 {
-  font-size: 32px;
+  font-size: 34px;
   font-weight: bold;
   color: #1e3a8a;
   margin-bottom: 10px;
@@ -31,11 +31,12 @@ body {
 
 .encabezado p {
   color: #64748b;
+  font-size: 16px;
 }
 
 .graficos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 25px;
   max-width: 1200px;
   margin: auto;
@@ -44,13 +45,15 @@ body {
 .tarjeta {
   background: white;
   padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  min-width: 0;
 }
 
 .tarjeta h2 {
   text-align: center;
   font-size: 19px;
+  font-weight: bold;
   margin-bottom: 25px;
   color: #334155;
 }
@@ -58,15 +61,19 @@ body {
 .mensaje {
   text-align: center;
   margin-top: 50px;
+  color: #64748b;
 }
 
 @media (max-width: 768px) {
   .contenedor {
-    padding: 20px;
+    padding: 25px 15px;
+  }
+
+  .encabezado h1 {
+    font-size: 27px;
   }
 
   .graficos {
     grid-template-columns: 1fr;
   }
 }
-

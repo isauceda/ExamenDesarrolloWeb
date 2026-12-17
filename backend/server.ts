@@ -1,6 +1,7 @@
 
 import express from 'express';
 import cors from 'cors';
+import conexion from './config/database';
 
 const app = express();
 const PORT = 5000;
@@ -8,57 +9,74 @@ const PORT = 5000;
 app.use(cors());
 app.use(express.json());
 
-const productos = [
-  { id: 1, nombre: 'Laptop', categoria: 'Computadoras', marca: 'HP', valor: 15000 },
-  { id: 2, nombre: 'Teclado', categoria: 'Accesorios', marca: 'Logitech', valor: 800 },
-  { id: 3, nombre: 'Mouse', categoria: 'Accesorios', marca: 'Logitech', valor: 500 },
-  { id: 4, nombre: 'Monitor', categoria: 'Computadoras', marca: 'Samsung', valor: 6500 },
-  { id: 5, nombre: 'Celular', categoria: 'Telefonos', marca: 'Samsung', valor: 9000 },
-  { id: 6, nombre: 'Tablet', categoria: 'Telefonos', marca: 'Apple', valor: 12000 }
-];
+// Obtener todos los productos
+app.get('/api/productos', async (req, res) => {
+  try {
+    const resultado = await conexion.query(`
+      SELECT *
+      FROM "Productos"
+      ORDER BY id
+    `);
 
+    res.json(resultado.rows);
+  } catch (error) {
+    console.error('Error al consultar productos:', error);
 
-app.get('/api/productos', (req, res) => {
-  res.json(productos);
+    res.status(500).json({
+      mensaje: 'Error al consultar los productos'
+    });
+  }
 });
 
+// Obtener el precio promedio por categoría
+app.get('/api/productos/promedio-categoria', async (req, res) => {
+  try {
+    const resultado = await conexion.query(`
+      SELECT
+        categoria,
+        ROUND(AVG(precio)::numeric, 2) AS promedio
+      FROM "Productos"
+      WHERE categoria IS NOT NULL
+      GROUP BY categoria
+      ORDER BY categoria
+    `);
 
-app.get('/api/productos/promedio-categoria', (req, res) => {
-  const resultado = productos.reduce((grupos: any, producto) => {
-    if (!grupos[producto.categoria]) {
-      grupos[producto.categoria] = { total: 0, cantidad: 0 };
-    }
+    res.json(resultado.rows);
+  } catch (error) {
+    console.error('Error en promedio por categoría:', error);
 
-    grupos[producto.categoria].total += producto.valor;
-    grupos[producto.categoria].cantidad++;
-
-    return grupos;
-  }, {});
-
-  const datos = Object.keys(resultado).map(categoria => ({
-    categoria,
-    promedio: resultado[categoria].total / resultado[categoria].cantidad
-  }));
-
-  res.json(datos);
+    res.status(500).json({
+      mensaje: 'Error al obtener el promedio por categoría'
+    });
+  }
 });
 
+// Obtener cantidad de productos por marca
+app.get('/api/productos/cantidad-marca', async (req, res) => {
+  try {
+    const resultado = await conexion.query(`
+      SELECT
+        marca,
+        COUNT(*) AS cantidad
+      FROM "Productos"
+      WHERE marca IS NOT NULL
+        AND marca <> ''
+      GROUP BY marca
+      ORDER BY marca
+    `);
 
-app.get('/api/productos/cantidad-marca', (req, res) => {
-  const resultado = productos.reduce((grupos: any, producto) => {
-    grupos[producto.marca] = (grupos[producto.marca] || 0) + 1;
-    return grupos;
-  }, {});
+    res.json(resultado.rows);
+  } catch (error) {
+    console.error('Error en cantidad por marca:', error);
 
-  const datos = Object.keys(resultado).map(marca => ({
-    marca,
-    cantidad: resultado[marca]
-  }));
-
-  res.json(datos);
+    res.status(500).json({
+      mensaje: 'Error al obtener la cantidad por marca'
+    });
+  }
 });
 
-
+// Iniciar servidor
 app.listen(PORT, () => {
   console.log(`Servidor funcionando en http://localhost:${PORT}`);
 });
+
