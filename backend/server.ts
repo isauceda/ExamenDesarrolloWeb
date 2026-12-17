@@ -43,25 +43,24 @@ app.get('/api/productos/promedio-categoria', async (req, res) => {
 
     res.json(resultado.rows);
   } catch (error) {
-    console.error('Error en promedio por categoría:', error);
+    console.error('Error en promedio por categoria:', error);
 
     res.status(500).json({
-      mensaje: 'Error al obtener el promedio por categoría'
+      mensaje: 'Error al obtener el promedio por categoria'
     });
   }
 });
 
 // Obtener cantidad de productos por marca
+// Los productos sin marca aparecerán como "Sin marca"
 app.get('/api/productos/cantidad-marca', async (req, res) => {
   try {
     const resultado = await conexion.query(`
       SELECT
-        marca,
+        COALESCE(NULLIF(TRIM(marca), ''), 'Sin marca') AS marca,
         COUNT(*) AS cantidad
       FROM "Productos"
-      WHERE marca IS NOT NULL
-        AND marca <> ''
-      GROUP BY marca
+      GROUP BY COALESCE(NULLIF(TRIM(marca), ''), 'Sin marca')
       ORDER BY marca
     `);
 
